@@ -1,10 +1,15 @@
 # Moonlit Paw Duel · 月夜爪爪牌局
 
+[![make.fun bounty](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+![rank](https://make.fun/badge/best-card-game-20261218-0000/577104279/-moonlit-paw-duel/rank.svg)
+![reward](https://make.fun/badge/best-card-game-20261218-0000/577104279/-moonlit-paw-duel/reward.svg)
+
+Entry for the make.fun bounty ["Make the best card game"](https://make.fun/bounty/best-card-game-20261218-0000).
+
 A complete, original card-dueling game in **one single HTML file**. Xixi and her
 little white dog face the Shadow Cat under a full moon — with fireworks over
 the tower when you win.
 
-Entry for the make.fun bounty **"Make the best card game"**.
 
 ## How to run
 
