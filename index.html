@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonlit Paw Duel · 月夜爪爪牌局</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1100px 620px at 50% -10%,#3a568c,#101a33 55%,#070d1f);color:#fff;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 22%,#fff9,transparent),radial-gradient(1.5px 1.5px at 78% 14%,#fff8,transparent),radial-gradient(2px 2px at 88% 42%,#ffe9a8aa,transparent),radial-gradient(1.5px 1.5px at 30% 65%,#fff7,transparent),radial-gradient(2px 2px at 58% 80%,#fff6,transparent),radial-gradient(1.5px 1.5px at 44% 38%,#fff7,transparent)}
+.moon{position:fixed;top:26px;right:5%;font-size:54px;filter:drop-shadow(0 0 22px #ffe9a8);pointer-events:none;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.wrap{max-width:1120px;margin:auto;padding:20px 16px 36px;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:23px;letter-spacing:.03em}.brand span{color:#ffd66e}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#ffffff1c;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700}
+button.pill{color:#fff;cursor:pointer}button.pill:hover{background:#ffffff33}
+.table{margin-top:15px;background:linear-gradient(160deg,#1e6048,#123d31 60%,#0c2d26);border:10px solid #5b3a22;border-radius:38px;box-shadow:0 24px 60px #0009,inset 0 0 0 2px #ffffff22;padding:20px;min-height:590px;position:relative}
+.fighter{display:flex;justify-content:space-between;align-items:center;gap:14px;transition:transform .15s}
+.fighter.hit{animation:shake .45s}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:43px;background:linear-gradient(145deg,#ffe9ad,#ffb86b);border:3px solid #fff8;box-shadow:0 8px 20px #0006;flex:none}
+.avatar.foe{background:linear-gradient(145deg,#c9b8ff,#6f5bd6)}
+.who{display:flex;align-items:center;gap:12px;min-width:0}.who b{font-size:19px}.sub{opacity:.85;font-size:13px;margin-top:3px}
+.hpbar{width:240px;max-width:42vw;height:16px;background:#0007;border-radius:99px;overflow:hidden;border:1px solid #fff5;margin-top:5px}
+.hpfill{height:100%;background:linear-gradient(90deg,#ff5d73,#ffb86b);transition:width .45s}
+.stats{text-align:right;font-weight:800;line-height:1.5;flex:none}.shield{color:#9be7ff}.energy{color:#ffe27a}
+.status{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;min-height:22px}
+.chip{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:#0008;border:1px solid #ffffff44}
+.chip.burn{color:#ffb27a}.chip.poison{color:#a8f0a0}.chip.stun{color:#ffe27a}
+.foehand{display:flex;justify-content:center;gap:8px;margin:10px 0 2px;min-height:78px}
+.back{width:54px;height:76px;border-radius:10px;background:repeating-linear-gradient(45deg,#334a8a 0 8px,#22335f 8px 16px);border:2px solid #dbe7ff;box-shadow:0 6px 14px #0006;display:grid;place-items:center;font-size:22px}
+.center{min-height:104px;display:grid;place-items:center;text-align:center;padding:8px;position:relative}
+#log{font-size:20px;font-weight:800;text-shadow:0 2px 8px #0008;max-width:760px;line-height:1.4}
+.hint{opacity:.85;margin-top:7px;font-size:13.5px}
+.combo{color:#ffd66e;font-weight:900;margin-top:5px;min-height:20px}
+.hand{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.card{width:152px;min-height:212px;border-radius:16px;border:3px solid #fff3;background:linear-gradient(165deg,#fff8e6,#ffd9a0);color:#332211;padding:12px;cursor:pointer;box-shadow:0 12px 24px #0007;transition:transform .18s,opacity .18s;text-align:left;position:relative;font-family:inherit}
+.card:hover:not(:disabled){transform:translateY(-13px) rotate(-1deg) scale(1.03)}
+.card:disabled{opacity:.45;cursor:not-allowed}
+.card.rare{background:linear-gradient(165deg,#e3f0ff,#a9c8ff);border-color:#7fb0ff}
+.card.epic{background:linear-gradient(165deg,#f3e4ff,#cfa8ff);border-color:#b07fff}
+.card.legendary{background:linear-gradient(165deg,#fff3c4,#ffc46b);border-color:#ffd66e;box-shadow:0 0 22px #ffd66e88,0 12px 24px #0007}
+.cost{position:absolute;top:-11px;left:-11px;width:37px;height:37px;border-radius:50%;background:#2b6cff;color:#fff;display:grid;place-items:center;font-weight:900;border:2px solid #fff;z-index:2}
+.key{position:absolute;top:6px;right:9px;font-size:11px;font-weight:900;opacity:.55;border:1px solid #0005;border-radius:5px;padding:0 5px}
+.icon{font-size:45px;text-align:center;margin:13px 0 5px}.name{font-weight:900;font-size:16.5px;text-align:center;line-height:1.25}
+.rarity{text-align:center;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-top:2px}
+.desc{font-size:12.8px;line-height:1.48;text-align:center;margin-top:7px;min-height:56px}
+.val{text-align:center;font-weight:900;color:#9a3d12;font-size:13.5px}
+.controls{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+button.action{border:0;border-radius:999px;padding:13px 26px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#ffd66e,#ff9d5c);color:#442200;box-shadow:0 10px 22px #0006;font-family:inherit}
+button.action:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:#ffffff22;color:#fff;border:1px solid #ffffff55}
+.overlay{position:fixed;inset:0;background:#050a1ad9;display:grid;place-items:center;z-index:9;padding:18px;overflow-y:auto}
+.panel{max-width:660px;width:100%;text-align:center;background:linear-gradient(160deg,#24365f,#121d3a);border:1px solid #ffffff33;border-radius:28px;padding:34px 30px;box-shadow:0 30px 80px #000;margin:auto}
+.panel h1{font-size:42px;margin:8px 0}.panel p{line-height:1.72;opacity:.93}.big{font-size:62px}
+.panel .left{text-align:left;line-height:1.75}.panel li{margin:5px 0}
+.diff{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.diff button{border:2px solid #ffffff44;background:#ffffff14;color:#fff;border-radius:16px;padding:11px 18px;font-weight:900;cursor:pointer;font-size:15px;font-family:inherit}
+.diff button.sel{border-color:#ffd66e;background:#ffd66e33;color:#ffe9ad}
+.endstats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.endstats div{background:#ffffff14;border:1px solid #ffffff2e;border-radius:16px;padding:11px 16px;min-width:104px}
+.endstats b{display:block;font-size:24px;color:#ffd66e}.endstats span{font-size:12px;opacity:.85}
+.hidden{display:none!important}
+.floatnum{position:absolute;font-size:30px;font-weight:1000;color:#ff8f9f;text-shadow:0 2px 10px #000;pointer-events:none;animation:rise 1.05s ease-out forwards;z-index:6}
+.floatnum.heal{color:#9df0a8}.floatnum.shieldn{color:#9be7ff}
+@keyframes rise{from{opacity:1;transform:translateY(6px) scale(.85)}to{opacity:0;transform:translateY(-62px) scale(1.2)}}
+.banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);font-size:46px;font-weight:1000;letter-spacing:.05em;text-shadow:0 4px 24px #000;opacity:0;pointer-events:none;z-index:8;transition:.25s}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:8;animation:spark 1.15s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+footer{text-align:center;opacity:.65;font-size:12.5px;margin-top:14px;line-height:1.6}
+@media(max-width:680px){.hpbar{width:132px}.card{width:126px;min-height:196px}.desc{font-size:12px}.table{padding:13px;border-width:6px;border-radius:26px}.panel h1{font-size:32px}.avatar{width:58px;height:58px;font-size:33px}#log{font-size:17px}.banner{font-size:32px}.moon{font-size:36px}}
+</style></head><body>
+<div class="stars"></div><div class="moon">🌕</div><div class="banner" id="banner"></div>
+
+<div class="overlay" id="title"><div class="panel">
+<div class="big">🌙🐾</div><h1 id="tTitle">Moonlit Paw Duel</h1>
+<p id="tIntro"></p>
+<div class="diff" id="diffRow"></div>
+<div class="controls">
+<button class="action" id="startBtn" onclick="startGame()"></button>
+<button class="action ghost" onclick="showRules(true)" id="rulesBtn1"></button>
+<button class="action ghost" onclick="toggleLang()" id="langBtn1"></button>
+</div></div></div>
+
+<div class="overlay hidden" id="rules"><div class="panel">
+<div class="big">📜</div><h1 id="rTitle" style="font-size:32px"></h1>
+<ul class="left" id="rList"></ul>
+<button class="action" onclick="showRules(false)" id="rClose"></button>
+</div></div>
+
+<div class="overlay hidden" id="end"><div class="panel">
+<div class="big" id="endIcon">🏆</div><h1 id="endTitle"></h1><p id="endText"></p>
+<div class="endstats" id="endStats"></div>
+<button class="action" onclick="startGame()" id="againBtn"></button>
+</div></div>
+
+<div class="wrap">
+<header>
+<div class="brand">🌙 <span id="brandA">Moonlit Paw</span> <span id="brandB">Duel</span></div>
+<div class="toolbar">
+<span class="pill" id="roundPill"></span>
+<button class="pill" onclick="showRules(true)" id="rulesBtn2"></button>
+<button class="pill" onclick="toggleMute()" id="muteBtn"></button>
+<button class="pill" onclick="toggleLang()" id="langBtn2"></button>
+</div></header>
+
+<main class="table" id="table">
+<section class="fighter" id="foeBox">
+<div class="who"><div class="avatar foe">🐈‍⬛</div><div><b id="foeName"></b><div class="sub" id="foeSub"></div>
+<div class="hpbar"><div class="hpfill" id="foeHpBar"></div></div><div class="status" id="foeStatus"></div></div></div>
+<div class="stats"><div>❤️ <span id="foeHp"></span></div><div class="shield">🛡️ <span id="foeShield"></span></div>
+<div style="opacity:.8;font-size:13px">🃏 <span id="foeDeckN"></span></div></div>
+</section>
+<div class="foehand" id="foeHand"></div>
+
+<section class="center"><div>
+<div id="log"></div><div class="combo" id="combo"></div><div class="hint" id="hint"></div>
+</div></section>
+
+<section class="fighter" id="myBox">
+<div class="who"><div class="avatar">🐶</div><div><b id="myName"></b><div class="sub" id="mySub"></div>
+<div class="hpbar"><div class="hpfill" id="myHpBar"></div></div><div class="status" id="myStatus"></div></div></div>
+<div class="stats"><div>❤️ <span id="myHp"></span></div><div class="shield">🛡️ <span id="myShield"></span></div>
+<div class="energy">🌙 <span id="energy"></span></div><div style="opacity:.8;font-size:13px">🃏 <span id="myDeckN"></span></div></div>
+</section>
+
+<div class="hand" id="hand"></div>
+<div class="controls">
+<button class="action" id="endBtn" onclick="endTurn()"></button>
+<button class="action ghost" onclick="startGame()" id="restartBtn"></button>
+</div>
+</main>
+<footer id="foot"></footer>
+</div>
+
+<script>
+"use strict";
+/* ============ i18n ============ */
+let LANG="en", MUTED=false, DIFF="normal";
+const T={
+en:{title:"Moonlit Paw Duel",brandA:"Moonlit Paw",brandB:"Duel",
+ intro:"Xixi and her little white dog face the Shadow Cat under a full moon. Spend moonlight energy to play cards — attacks, shields, healing, burn, poison, stuns and lifesteal. First to drop the rival to 0 HP wins!",
+ start:"Start Duel",rules:"How to Play",lang:"中文",close:"Got it",again:"Play Again",restart:"Restart",
+ easy:"🌱 Easy",normal:"🌙 Normal",hard:"🔥 Hard",
+ foe:"Shadow Cat",foeSub:"Opponent · clever AI",me:"Xixi & the White Dog",meSub:"You · click a card below",
+ shield:"Shield",energy:"Energy",deck:"deck",round:"Round",endTurn:"End Turn →",mute:"🔊 Sound",muted:"🔇 Muted",
+ hint:"Click a card (or press 1–7) · Space = end turn · M = mute · H = help",
+ yourTurn:"Your turn! The little dog is ready to wave its paw.",
+ foeTurn:"Shadow Cat is thinking…",newRound:(r,e)=>`Round ${r} — your energy refills to ${e}. Go!`,
+ combo:n=>n>=2?`🔥 Combo ×${n} — every 3rd card this turn deals +2 bonus damage!`:"",
+ emptyHand:"Hand empty — end your turn to draw fresh cards.",
+ win:"Victory! Fireworks over the tower 🎆",lose:"So close — one more try?",
+ winText:(r,hp)=>`You beat the Shadow Cat in round ${r} with ${hp} HP left. The white dog waves in celebration!`,
+ loseText:r=>`The Shadow Cat wins in round ${r}. Save shields and healing for the key moment, and stack burn or poison early.`,
+ stRounds:"Rounds",stDealt:"Damage dealt",stTaken:"Damage taken",stCards:"Cards played",stHp:"HP left",
+ burn:"Burn",poison:"Poison",stun:"Stunned",rarity:{common:"Common",rare:"Rare",epic:"Epic",legendary:"Legendary"},
+ bannerYou:"YOUR TURN",bannerFoe:"CAT'S TURN",bannerWin:"VICTORY!",bannerLose:"DEFEAT",
+ rulesTitle:"How to Play",
+ rulesList:["Each turn you gain moonlight energy (3, growing to 6) and draw 2 cards. Unspent energy is lost.",
+  "Click a card to play it, or press number keys 1–7. Press Space to end your turn.",
+  "Shield blocks damage before HP. Pierce damage ignores shield.",
+  "🔥 Burn and ☠️ Poison tick at the start of the victim's turn and fade by 1 each round.",
+  "💫 Stun makes the victim lose 1 energy next turn. 🩸 Lifesteal heals you for the damage dealt.",
+  "Combo: every 3rd card you play in one turn deals +2 bonus damage if it attacks.",
+  "The Shadow Cat plays smart: it hunts for lethal, holds healing until hurt, and shields when threatened.",
+  "Reduce the Shadow Cat to 0 HP before it does the same to you!"],
+ foot:"Moonlit Paw Duel — a single-file, offline card game. No downloads, no network, just open and play.",
+ logPlay:(who,c,fx)=>`${who} plays ${c.icon} <b>${c.name.en}</b> — ${fx}`,
+ fxDmg:(n,b)=>b?`${n} damage (${b} blocked by shield)`:`${n} damage`,
+ fxShield:n=>`gains ${n} shield`,fxHeal:n=>`heals ${n} HP`,fxDraw:n=>`draws ${n} card(s)`,
+ fxBurn:n=>`applies Burn ${n}`,fxPoison:n=>`applies Poison ${n}`,fxStun:"stuns the rival (−1 energy next turn)",
+ fxEnergy:n=>`gains ${n} energy`,fxCycle:n=>`discards and draws ${n} fresh card(s)`,fxPierce:n=>`${n} piercing damage (ignores shield)`,
+ fxDrain:n=>`drains ${n} HP`,tick:(who,kind,n)=>`${who} takes ${n} ${kind} damage at turn start!`,
+ you:"You",cat:"🐈‍⬛ Shadow Cat"},
+zh:{title:"月夜爪爪牌局",brandA:"月夜爪爪",brandB:"牌局",
+ intro:"抱着小白狗的西西，在满月下对阵影子猫。用月光能量打牌——攻击、护盾、治疗、灼烧、中毒、眩晕、吸血一应俱全。先把对方生命打到 0 的一方获胜！",
+ start:"开始牌局",rules:"规则说明",lang:"English",close:"知道了",again:"再来一局",restart:"重新开始",
+ easy:"🌱 简单",normal:"🌙 普通",hard:"🔥 困难",
+ foe:"影子猫",foeSub:"对手 · 聪明AI",me:"西西与小白狗",meSub:"你 · 点击下方手牌",
+ shield:"护盾",energy:"能量",deck:"牌堆",round:"回合",endTurn:"结束回合 →",mute:"🔊 音效",muted:"🔇 静音",
+ hint:"点牌或按数字键 1–7 出牌 · 空格结束回合 · M 静音 · H 帮助",
+ yourTurn:"你的回合！小白狗已经准备挥爪了。",
+ foeTurn:"影子猫思考中……",newRound:(r,e)=>`第 ${r} 回合，能量恢复到 ${e}。继续！`,
+ combo:n=>n>=2?`🔥 连击 ×${n}——本回合每打第3张牌，攻击额外 +2 伤害！`:"",
+ emptyHand:"手牌打完了，点结束回合抽新牌。",
+ win:"胜利！塔上烟花升起啦 🎆",lose:"惜败，再来一局？",
+ winText:(r,hp)=>`你在第 ${r} 回合击败影子猫，剩余生命 ${hp}，小白狗挥爪庆祝！`,
+ loseText:r=>`影子猫在第 ${r} 回合获胜。护盾和治疗留到关键时刻，灼烧中毒尽早叠。`,
+ stRounds:"回合数",stDealt:"造成伤害",stTaken:"承受伤害",stCards:"打出卡牌",stHp:"剩余生命",
+ burn:"灼烧",poison:"中毒",stun:"眩晕",rarity:{common:"普通",rare:"稀有",epic:"史诗",legendary:"传说"},
+ bannerYou:"你的回合",bannerFoe:"影子猫回合",bannerWin:"胜利！",bannerLose:"惜败",
+ rulesTitle:"规则说明",
+ rulesList:["每回合获得月光能量（3 点起，最高 6 点）并抽 2 张牌，没用完的能量不保留。",
+  "点手牌出牌，或按数字键 1–7；按空格结束回合。",
+  "护盾先于生命抵挡伤害；穿透伤害无视护盾。",
+  "🔥 灼烧和 ☠️ 中毒在受害者回合开始时结算，每回合衰减 1 点。",
+  "💫 眩晕让对方下回合少 1 点能量；🩸 吸血按造成的伤害回血。",
+  "连击：同一回合每打第 3 张牌，若为攻击牌额外 +2 伤害。",
+  "影子猫很聪明：会算斩杀、残血才治疗、受威胁时上护盾。",
+  "在它把你打到 0 之前，先把它打到 0！"],
+ foot:"月夜爪爪牌局——单文件、离线可玩的卡牌游戏，无需下载联网，打开即玩。",
+ logPlay:(who,c,fx)=>`${who} 打出 ${c.icon} <b>${c.name.zh}</b>——${fx}`,
+ fxDmg:(n,b)=>b?`造成 ${n} 点伤害（护盾挡了 ${b}）`:`造成 ${n} 点伤害`,
+ fxShield:n=>`获得 ${n} 点护盾`,fxHeal:n=>`恢复 ${n} 点生命`,fxDraw:n=>`抽 ${n} 张牌`,
+ fxBurn:n=>`施加灼烧 ${n}`,fxPoison:n=>`施加中毒 ${n}`,fxStun:"眩晕对手（下回合 −1 能量）",
+ fxEnergy:n=>`获得 ${n} 点能量`,fxCycle:n=>`弃牌并抽 ${n} 张新牌`,fxPierce:n=>`造成 ${n} 点穿透伤害（无视护盾）`,
+ fxDrain:n=>`吸取 ${n} 点生命`,tick:(who,kind,n)=>`${who} 回合开始受到 ${n} 点${kind}伤害！`,
+ you:"你",cat:"🐈‍⬛ 影子猫"}
+};
+const t=()=>T[LANG];
+
+/* ============ Cards ============ */
+/* fx fields: dmg, hits, pierce, shield, heal, draw, burn, poison, stun, drain, energy, cycle */
+const POOL=[
+{id:"paw",icon:"🐾",cost:1,rarity:"common",copies:4,fx:{dmg:4},
+ name:{en:"Paw Swipe",zh:"爪爪挥击"},desc:{en:"The white dog waves a paw. Deal 4 damage.",zh:"小白狗挥爪，造成 4 点伤害。"}},
+{id:"double",icon:"🐾🐾",cost:2,rarity:"rare",copies:3,fx:{dmg:3,hits:2},
+ name:{en:"Double Paw Combo",zh:"双爪连击"},desc:{en:"Hit twice for 3 damage each. Great vs. no shield.",zh:"连续打两下，各 3 点伤害。"}},
+{id:"firework",icon:"🎆",cost:3,rarity:"rare",copies:3,fx:{dmg:9},
+ name:{en:"Firework Blast",zh:"烟花重击"},desc:{en:"Tower fireworks crash down for 9 damage.",zh:"塔上烟花落下，9 点大伤害。"}},
+{id:"ember",icon:"🔥",cost:1,rarity:"common",copies:3,fx:{dmg:2,burn:2},
+ name:{en:"Ember Paw",zh:"余烬爪"},desc:{en:"Deal 2 damage and apply Burn 2.",zh:"造成 2 点伤害并施加灼烧 2。"}},
+{id:"inferno",icon:"🌋",cost:3,rarity:"epic",copies:2,fx:{dmg:5,burn:4},
+ name:{en:"Moonfire Inferno",zh:"月火燎原"},desc:{en:"Deal 5 damage and apply Burn 4.",zh:"造成 5 点伤害并施加灼烧 4。"}},
+{id:"venom",icon:"☠️",cost:1,rarity:"common",copies:3,fx:{poison:3},
+ name:{en:"Shadow Venom",zh:"暗影毒爪"},desc:{en:"Apply Poison 3. It ticks every turn.",zh:"施加中毒 3，每回合持续掉血。"}},
+{id:"stun",icon:"💫",cost:2,rarity:"rare",copies:2,fx:{dmg:3,stun:1},
+ name:{en:"Dizzy Bell",zh:"眩晕铃铛"},desc:{en:"Deal 3 damage and Stun (−1 enemy energy).",zh:"造成 3 点伤害并眩晕（对手 −1 能量）。"}},
+{id:"drain",icon:"🩸",cost:2,rarity:"rare",copies:2,fx:{drain:5},
+ name:{en:"Moonlit Drain",zh:"月光吸血"},desc:{en:"Drain 5 HP: damage the foe, heal yourself.",zh:"吸取 5 点生命：伤敌并回血。"}},
+{id:"pierce",icon:"🗡️",cost:2,rarity:"rare",copies:2,fx:{pierce:6},
+ name:{en:"Silver Fang",zh:"银牙穿透"},desc:{en:"6 piercing damage — ignores shield.",zh:"6 点穿透伤害，无视护盾。"}},
+{id:"shield",icon:"🌙",cost:1,rarity:"common",copies:4,fx:{shield:6},
+ name:{en:"Moonlight Shield",zh:"月光护盾"},desc:{en:"Gain 6 shield.",zh:"获得 6 点护盾。"}},
+{id:"aegis",icon:"🛡️",cost:2,rarity:"rare",copies:2,fx:{shield:10,draw:1},
+ name:{en:"Tower Aegis",zh:"高塔壁垒"},desc:{en:"Gain 10 shield and draw 1 card.",zh:"获得 10 点护盾并抽 1 张牌。"}},
+{id:"hug",icon:"🤗",cost:2,rarity:"common",copies:3,fx:{heal:7},
+ name:{en:"Warm Hug",zh:"抱抱治疗"},desc:{en:"Hug the white dog. Heal 7 HP.",zh:"抱紧小白狗，恢复 7 点生命。"}},
+{id:"snack",icon:"🍜",cost:2,rarity:"common",copies:2,fx:{heal:4,shield:4},
+ name:{en:"Midnight Snack",zh:"夜宵补给"},desc:{en:"Heal 4 HP and gain 4 shield.",zh:"恢复 4 点生命并获得 4 点护盾。"}},
+{id:"stars",icon:"⭐",cost:1,rarity:"common",copies:3,fx:{draw:2},
+ name:{en:"Star Draw",zh:"星星抽牌"},desc:{en:"Draw 2 cards.",zh:"抽 2 张牌。"}},
+{id:"cycle",icon:"♻️",cost:0,rarity:"rare",copies:2,fx:{cycle:2},
+ name:{en:"Paw Shuffle",zh:"爪爪洗牌"},desc:{en:"Discard your worst card, draw 2 fresh ones. Free!",zh:"弃掉最差的一张手牌，抽 2 张新牌。免费！"}},
+{id:"surge",icon:"⚡",cost:0,rarity:"epic",copies:2,fx:{energy:2},
+ name:{en:"Moon Surge",zh:"月光涌动"},desc:{en:"Gain 2 energy this turn. Free!",zh:"本回合获得 2 点能量。免费！"}},
+{id:"meteor",icon:"☄️",cost:2,rarity:"common",copies:3,fx:{dmg:6},
+ name:{en:"Meteor Punch",zh:"流星拳"},desc:{en:"A fist across the night sky. 6 damage.",zh:"划破夜空的拳头，6 点伤害。"}},
+{id:"hopper",icon:"🦗",cost:2,rarity:"rare",copies:2,fx:{dmg:5,draw:1},
+ name:{en:"Cyclone Hopper Strike",zh:"飞蝗突袭"},desc:{en:"Deal 5 damage and draw 1 card.",zh:"造成 5 点伤害并抽 1 张牌。"}},
+{id:"finale",icon:"🎇",cost:4,rarity:"legendary",copies:1,fx:{dmg:12,burn:3,heal:4},
+ name:{en:"Grand Fireworks Finale",zh:"烟花终章"},desc:{en:"12 damage, Burn 3, and heal 4. The whole sky applauds.",zh:"12 点伤害、灼烧 3 并恢复 4 点生命，满天烟花。"}},
+{id:"guardian",icon:"🐶",cost:3,rarity:"legendary",copies:1,fx:{shield:8,heal:6,stun:1},
+ name:{en:"Guardian White Dog",zh:"守护小白狗"},desc:{en:"Gain 8 shield, heal 6, and Stun the foe.",zh:"获得 8 点护盾、恢复 6 点生命并眩晕对手。"}}
+];
+
+/* ============ State ============ */
+const $=id=>document.getElementById(id);
+let S=null;
+function mkSide(hp){return{hp:hp,maxHp:hp,shield:0,hand:[],deck:[],discard:[],burn:0,poison:0,stun:0,energy:0}}
+function buildDeck(){let d=[];POOL.forEach(c=>{for(let i=0;i<c.copies;i++)d.push(c.id)});
+ for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+const card=id=>POOL.find(c=>c.id===id);
+function drawCards(side,n){for(let i=0;i<n;i++){if(!side.deck.length){side.deck=side.discard.length?shuffle(side.discard):buildDeck();side.discard=[]}
+ if(side.hand.length<7&&side.deck.length)side.hand.push(side.deck.pop())}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startGame(){
+ const cfg={easy:{my:28,foe:20},normal:{my:26,foe:26},hard:{my:26,foe:32}}[DIFF];
+ S={round:1,me:mkSide(cfg.my),foe:mkSide(cfg.foe),busy:false,over:false,playedThisTurn:0,
+    stats:{dealt:0,taken:0,cards:0}};
+ S.me.deck=buildDeck();S.foe.deck=buildDeck();
+ drawCards(S.me,5);drawCards(S.foe,5);
+ S.me.energy=3;
+ $("title").classList.add("hidden");$("end").classList.add("hidden");$("rules").classList.add("hidden");
+ log(t().yourTurn);banner(t().bannerYou);sfx("start");render();
+}
+
+/* ============ Combat ============ */
+function hurt(side,dmg,pierce){
+ let blocked=0;
+ if(!pierce){blocked=Math.min(side.shield,dmg);side.shield-=blocked}
+ let real=Math.max(0,dmg-blocked);
+ side.hp=Math.max(0,side.hp-real);
+ return{real:real,blocked:blocked};
+}
+function applyCard(att,def,c,comboBonus){
+ const fx=c.fx,parts=[];let totalDealt=0;
+ const hits=fx.hits||1;
+ for(let h=0;h<hits;h++){
+   if(fx.dmg){let d=fx.dmg+(h===0?comboBonus:0);let r=hurt(def,d,false);totalDealt+=r.real;
+     parts.push(t().fxDmg(r.real,r.blocked))}
+   if(fx.pierce){let r=hurt(def,fx.pierce+comboBonus,true);totalDealt+=r.real;parts.push(t().fxPierce(r.real))}
+   if(fx.drain){let r=hurt(def,fx.drain+comboBonus,false);totalDealt+=r.real;
+     let healed=Math.min(att.maxHp-att.hp,r.real);att.hp+=healed;parts.push(t().fxDrain(r.real))}
+ }
+ if(fx.burn){def.burn+=fx.burn;parts.push(t().fxBurn(fx.burn))}
+ if(fx.poison){def.poison+=fx.poison;parts.push(t().fxPoison(fx.poison))}
+ if(fx.stun){def.stun+=fx.stun;parts.push(t().fxStun)}
+ if(fx.shield){att.shield+=fx.shield;parts.push(t().fxShield(fx.shield))}
+ if(fx.heal){let healed=Math.min(att.maxHp-att.hp,fx.heal);att.hp+=healed;parts.push(t().fxHeal(healed))}
+ if(fx.draw){drawCards(att,fx.draw);parts.push(t().fxDraw(fx.draw))}
+ if(fx.energy){att.energy+=fx.energy;parts.push(t().fxEnergy(fx.energy))}
+ if(fx.cycle){
+   if(att.hand.length){ /* discard highest-cost card */
+     let wi=0;att.hand.forEach((id,i)=>{if(card(id).cost>card(att.hand[wi]).cost)wi=i});
+     att.discard.push(att.hand.splice(wi,1)[0]);
+   }
+   drawCards(att,fx.cycle);parts.push(t().fxCycle(fx.cycle));
+ }
+ return{parts:parts,dealt:totalDealt};
+}
+function playCard(i){
+ if(!S||S.busy||S.over)return;
+ const id=S.me.hand[i];if(!id)return;const c=card(id);
+ if(c.cost>S.me.energy)return;
+ S.me.energy-=c.cost;S.me.hand.splice(i,1);S.me.discard.push(id);
+ S.playedThisTurn++;S.stats.cards++;
+ const comboBonus=(S.playedThisTurn%3===0&&(c.fx.dmg||c.fx.pierce||c.fx.drain))?2:0;
+ const r=applyCard(S.me,S.foe,c,comboBonus);
+ S.stats.dealt+=r.dealt;
+ log(t().logPlay(t().you,c,r.parts.join(LANG==="en"?"; ":"；")));
+ floatNum("foeBox",r.dealt>0?"-"+r.dealt:"✨",r.dealt>0?"":"shieldn");
+ if(r.dealt>0)hitAnim("foeBox");
+ sfx(c.fx.heal&&!c.fx.dmg?"heal":c.fx.shield&&!c.fx.dmg?"shield":c.rarity==="legendary"?"legend":"hit");
+ checkEnd();render();
+}
+function tickStatuses(side,label){
+ let msgs=[];
+ [["burn",t().burn],["poison",t().poison]].forEach(([k,name])=>{
+   if(side[k]>0&&side.hp>0){let r=hurt(side,side[k],true);msgs.push(t().tick(label,name,r.real));side[k]=Math.max(0,side[k]-1)}
+ });
+ return msgs;
+}
+function endTurn(){
+ if(!S||S.busy||S.over)return;
+ S.busy=true;render();banner(t().bannerFoe);log(t().foeTurn);sfx("turn");
+ setTimeout(foeTurn,650);
+}
+function foeTurn(){
+ if(S.over)return;
+ const foe=S.foe,me=S.me;
+ const tickMsgs=tickStatuses(foe,t().cat);
+ if(tickMsgs.length){log(tickMsgs.join(" "));floatNum("foeBox","🔥","");hitAnim("foeBox");render();
+   if(checkEnd()){render();return}}
+ let base=Math.min(3+Math.floor((S.round-1)/2),6);
+ if(DIFF==="hard")base=Math.min(base+1,7);
+ if(DIFF==="easy")base=Math.max(2,base-1);
+ foe.energy=Math.max(0,base-foe.stun);foe.stun=0;
+ drawCards(foe,2);
+ const step=()=>{
+   if(S.over){render();return}
+   const idx=aiPick();
+   if(idx<0){finishFoeTurn();return}
+   const id=foe.hand[idx],c=card(id);
+   foe.energy-=c.cost;foe.hand.splice(idx,1);foe.discard.push(id);
+   const r=applyCard(foe,me,c,0);
+   S.stats.taken+=r.dealt;
+   log(t().logPlay(t().cat,c,r.parts.join(LANG==="en"?"; ":"；")));
+   floatNum("myBox",r.dealt>0?"-"+r.dealt:"✨",r.dealt>0?"":"shieldn");
+   if(r.dealt>0)hitAnim("myBox");
+   sfx(c.fx.heal&&!c.fx.dmg?"heal":c.fx.shield&&!c.fx.dmg?"shield":"hit");
+   render();
+   if(checkEnd()){render();return}
+   setTimeout(step,DIFF==="easy"?950:780);
+ };
+ setTimeout(step,tickMsgs.length?800:350);
+}
+function finishFoeTurn(){
+ S.round++;S.playedThisTurn=0;
+ const tickMsgs=tickStatuses(S.me,t().you);
+ let base=Math.min(3+Math.floor((S.round-1)/2),6);
+ S.me.energy=Math.max(0,base-S.me.stun);S.me.stun=0;
+ drawCards(S.me,2);S.busy=false;
+ log((tickMsgs.length?tickMsgs.join(" ")+" ":"")+t().newRound(S.round,S.me.energy));
+ if(tickMsgs.length){floatNum("myBox","🔥","");hitAnim("myBox")}
+ banner(t().bannerYou);sfx("turn");
+ checkEnd();render();
+}
+/* ---- Smart AI: lethal first, hold heals, shield when threatened, value statuses ---- */
+function aiPick(){
+ const foe=S.foe,me=S.me;
+ const playable=foe.hand.map((id,i)=>({i:i,c:card(id)})).filter(x=>x.c.cost<=foe.energy);
+ if(!playable.length)return -1;
+ if(DIFF==="easy"&&Math.random()<0.45)return playable[Math.floor(Math.random()*playable.length)].i;
+ const myEffHp=me.hp+me.shield;
+ /* lethal check: can the cat finish the player this turn? */
+ let dmgPool=playable.reduce((s,x)=>s+((x.c.fx.dmg||0)*(x.c.fx.hits||1)+(x.c.fx.pierce||0)+(x.c.fx.drain||0)),0);
+ const lethal=dmgPool>=myEffHp;
+ let best=-1,bestScore=-1e9;
+ playable.forEach(({i,c})=>{
+   const fx=c.fx;let s=0;
+   const raw=(fx.dmg||0)*(fx.hits||1)+(fx.drain||0);
+   const throughShield=Math.max(0,raw-me.shield)+(fx.pierce||0);
+   if(raw||fx.pierce){
+     s+=throughShield*2.2+Math.min(raw,me.shield)*0.7; /* damage through shield counts most */
+     if(lethal)s+=throughShield*3;                    /* go for the kill */
+     if(throughShield>=me.hp)s+=500;                  /* exact lethal card */
+     if(raw>myEffHp+6&&!lethal)s-=4;                  /* don't waste huge overkill early */
+   }
+   if(fx.burn)s+=fx.burn*1.7;
+   if(fx.poison)s+=fx.poison*1.9;
+   if(fx.stun)s+=5.5;
+   if(fx.drain)s+=Math.min(fx.drain,foe.maxHp-foe.hp)*0.8;
+   if(fx.heal){
+     const missing=foe.maxHp-foe.hp;
+     if(missing<=2&&!lethal)s-=30;                    /* hold healing when healthy */
+     else s+=Math.min(fx.heal,missing)*1.6+(foe.hp<=8?14:0);
+   }
+   if(fx.shield){
+     const threatened=me.hand.length>=3||foe.hp<=10;
+     s+=fx.shield*(threatened?1.15:0.55)+(foe.shield>10?-6:0);
+   }
+   if(fx.draw)s+=fx.draw*2.4;
+   if(fx.energy)s+=4.5;
+   if(fx.cycle)s+=2.0;
+   s-=c.cost*0.6;
+   if(DIFF==="normal")s+=Math.random()*2.2;
+   if(s>bestScore){bestScore=s;best=i}
+ });
+ /* pass if everything left is a heal it doesn't need */
+ if(best>=0){const c=card(foe.hand[best]);
+   if(c.fx.heal&&!c.fx.dmg&&foe.maxHp-foe.hp<=2&&playable.length===1)return -1;}
+ return best;
+}
+function checkEnd(){
+ if(!S||S.over)return S?S.over:false;
+ if(S.foe.hp>0&&S.me.hp>0)return false;
+ S.over=true;S.busy=false;
+ const win=S.foe.hp<=0;
+ banner(win?t().bannerWin:t().bannerLose);
+ sfx(win?"win":"lose");
+ if(win)fireworks();
+ setTimeout(()=>{
+   $("endIcon").textContent=win?"🏆🎆":"🌧️🐾";
+   $("endTitle").textContent=win?t().win:t().lose;
+   $("endText").textContent=win?t().winText(S.round,S.me.hp):t().loseText(S.round);
+   $("endStats").innerHTML=
+     [[S.round,t().stRounds],[S.stats.dealt,t().stDealt],[S.stats.taken,t().stTaken],
+      [S.stats.cards,t().stCards],[S.me.hp,t().stHp]]
+     .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+   $("againBtn").textContent=t().again;
+   $("end").classList.remove("hidden");
+ },750);
+ return true;
+}
+
+/* ============ FX: sound, floaters, banner, fireworks ============ */
+let AC=null;
+function sfx(kind){
+ if(MUTED)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const notes={hit:[220,140],shield:[520,660],heal:[440,560,720],turn:[392,523],
+    start:[523,659,784],legend:[523,659,784,1046],win:[523,659,784,1046,1318],lose:[392,330,262]}[kind]||[440];
+  notes.forEach((f,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=kind==="hit"?"sawtooth":"sine";o.frequency.value=f;
+    const t0=AC.currentTime+i*0.09;
+    g.gain.setValueAtTime(0.12,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.22);
+    o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+0.24);
+  });
+ }catch(e){/* audio unavailable — game continues silently */}
+}
+function floatNum(boxId,text,cls){
+ const box=$(boxId);if(!box||!document.body)return;
+ const el=document.createElement("div");
+ el.className="floatnum "+(cls||"");el.textContent=text;
+ const r=box.getBoundingClientRect?box.getBoundingClientRect():{left:200,top:200,width:200};
+ el.style.left=(r.left+r.width/2-20+Math.random()*40-20)+"px";
+ el.style.top=(r.top+window.scrollY+6)+"px";el.style.position="absolute";
+ document.body.appendChild(el);
+ setTimeout(()=>{if(el.remove)el.remove()},1100);
+}
+function hitAnim(boxId){const b=$(boxId);if(!b)return;b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),480)}
+let bannerTimer=null;
+function banner(text){const b=$("banner");b.textContent=text;b.classList.add("show");
+ clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove("show"),1050)}
+function fireworks(){
+ const colors=["#ffd66e","#ff8f9f","#9be7ff","#a8f0a0","#cfa8ff"];
+ for(let burst=0;burst<5;burst++)setTimeout(()=>{
+  const cx=15+Math.random()*70,cy=12+Math.random()*35;
+  for(let i=0;i<26;i++){
+    const s=document.createElement("div");s.className="spark";
+    s.style.left=cx+"vw";s.style.top=cy+"vh";
+    s.style.background=colors[i%colors.length];
+    const a=Math.random()*Math.PI*2,d=60+Math.random()*130;
+    s.style.setProperty("--dx",Math.cos(a)*d+"px");
+    s.style.setProperty("--dy",Math.sin(a)*d+70+"px");
+    document.body.appendChild(s);
+    setTimeout(()=>{if(s.remove)s.remove()},1200);
+  }
+ },burst*260);
+}
+
+/* ============ UI ============ */
+function log(html){$("log").innerHTML=html}
+function statusChips(side){
+ let h="";
+ if(side.burn>0)h+=`<span class="chip burn">🔥 ${t().burn} ${side.burn}</span>`;
+ if(side.poison>0)h+=`<span class="chip poison">☠️ ${t().poison} ${side.poison}</span>`;
+ if(side.stun>0)h+=`<span class="chip stun">💫 ${t().stun}</span>`;
+ return h;
+}
+function valLine(c){
+ const fx=c.fx,bits=[];
+ if(fx.dmg)bits.push("⚔️ "+fx.dmg+(fx.hits?"×"+fx.hits:""));
+ if(fx.pierce)bits.push("🗡️ "+fx.pierce);
+ if(fx.drain)bits.push("🩸 "+fx.drain);
+ if(fx.burn)bits.push("🔥 "+fx.burn);
+ if(fx.poison)bits.push("☠️ "+fx.poison);
+ if(fx.stun)bits.push("💫");
+ if(fx.shield)bits.push("🛡️ +"+fx.shield);
+ if(fx.heal)bits.push("❤️ +"+fx.heal);
+ if(fx.draw)bits.push("🃏 +"+fx.draw);
+ if(fx.energy)bits.push("⚡ +"+fx.energy);
+ if(fx.cycle)bits.push("♻️");
+ return bits.join(" · ");
+}
+function render(){
+ const L=t();
+ $("brandA").textContent=L.brandA;$("brandB").textContent=L.brandB;
+ $("tTitle").textContent=L.title;$("tIntro").textContent=L.intro;
+ $("startBtn").textContent=L.start;$("rulesBtn1").textContent="📜 "+L.rules;
+ $("rulesBtn2").textContent="📜 "+L.rules;
+ $("langBtn1").textContent="🌐 "+L.lang;$("langBtn2").textContent="🌐 "+L.lang;
+ $("muteBtn").textContent=MUTED?L.muted:L.mute;
+ $("rTitle").textContent=L.rulesTitle;$("rClose").textContent=L.close;
+ $("rList").innerHTML=L.rulesList.map(x=>`<li>${x}</li>`).join("");
+ $("againBtn").textContent=L.again;$("restartBtn").textContent=L.restart;
+ $("endBtn").textContent=L.endTurn;$("hint").textContent=L.hint;$("foot").textContent=L.foot;
+ $("foeName").textContent=L.foe;$("foeSub").textContent=L.foeSub;
+ $("myName").textContent=L.me;$("mySub").textContent=L.meSub;
+ $("diffRow").innerHTML=["easy","normal","hard"].map(d=>
+   `<button class="${DIFF===d?"sel":""}" onclick="setDiff('${d}')">${L[d]}</button>`).join("");
+ if(!S)return;
+ $("roundPill").textContent=L.round+" "+S.round+" · "+L[DIFF];
+ $("myHp").textContent=S.me.hp+" / "+S.me.maxHp;
+ $("foeHp").textContent=S.foe.hp+" / "+S.foe.maxHp;
+ $("myShield").textContent=L.shield+" "+S.me.shield;
+ $("foeShield").textContent=L.shield+" "+S.foe.shield;
+ $("energy").textContent=L.energy+" "+S.me.energy;
+ $("myDeckN").textContent=S.me.deck.length+" "+L.deck;
+ $("foeDeckN").textContent=S.foe.deck.length+" "+L.deck;
+ $("myHpBar").style.width=(S.me.hp/S.me.maxHp*100)+"%";
+ $("foeHpBar").style.width=(S.foe.hp/S.foe.maxHp*100)+"%";
+ $("myStatus").innerHTML=statusChips(S.me);
+ $("foeStatus").innerHTML=statusChips(S.foe);
+ $("combo").textContent=L.combo(S.playedThisTurn);
+ $("foeHand").innerHTML=S.foe.hand.map(()=>'<div class="back">🌙</div>').join("");
+ $("hand").innerHTML=S.me.hand.length?S.me.hand.map((id,i)=>{
+   const c=card(id),dis=c.cost>S.me.energy||S.busy||S.over;
+   return `<button class="card ${c.rarity}" data-testid="card" ${dis?"disabled":""} onclick="playCard(${i})">
+     <span class="cost">${c.cost}</span><span class="key">${i+1}</span>
+     <div class="icon">${c.icon}</div><div class="name">${c.name[LANG]}</div>
+     <div class="rarity">${L.rarity[c.rarity]}</div>
+     <div class="desc">${c.desc[LANG]}</div><div class="val">${valLine(c)}</div></button>`;
+ }).join(""):`<p>${L.emptyHand}</p>`;
+ $("endBtn").disabled=S.busy||S.over;
+}
+function setDiff(d){DIFF=d;sfx("turn");render()}
+function toggleLang(){LANG=LANG==="en"?"zh":"en";document.documentElement.lang=LANG==="en"?"en":"zh-CN";render()}
+function toggleMute(){MUTED=!MUTED;render();if(!MUTED)sfx("turn")}
+function showRules(open){$("rules").classList.toggle("hidden",!open);render()}
+document.addEventListener("keydown",e=>{
+ if(e.key>="1"&&e.key<="7"){playCard(parseInt(e.key,10)-1)}
+ else if(e.key===" "){e.preventDefault();endTurn()}
+ else if(e.key==="m"||e.key==="M"){toggleMute()}
+ else if(e.key==="h"||e.key==="H"){showRules($("rules").classList.contains("hidden"))}
+ else if(e.key==="Enter"&&!$("title").classList.contains("hidden")){startGame()}
+});
+/* idle state behind the title screen */
+S={round:1,me:mkSide(26),foe:mkSide(26),busy:false,over:false,playedThisTurn:0,stats:{dealt:0,taken:0,cards:0}};
+S.me.deck=buildDeck();S.foe.deck=buildDeck();S.me.energy=3;
+drawCards(S.me,5);drawCards(S.foe,5);
+log(t().yourTurn);render();
+window.__game={get state(){return S},startGame:startGame,playCard:playCard,endTurn:endTurn,POOL:POOL};
+</script></body></html>
