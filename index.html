@@ -264,7 +264,7 @@ function drawCards(side,n){for(let i=0;i<n;i++){if(!side.deck.length){side.deck=
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function startGame(){
- const cfg={easy:{my:28,foe:20},normal:{my:26,foe:26},hard:{my:26,foe:32}}[DIFF];
+ const cfg={easy:{my:28,foe:20},normal:{my:24,foe:30},hard:{my:26,foe:32}}[DIFF];
  S={round:1,me:mkSide(cfg.my),foe:mkSide(cfg.foe),busy:false,over:false,playedThisTurn:0,
     stats:{dealt:0,taken:0,cards:0}};
  S.me.deck=buildDeck();S.foe.deck=buildDeck();
@@ -413,7 +413,7 @@ function aiPick(){
    if(fx.energy)s+=4.5;
    if(fx.cycle)s+=2.0;
    s-=c.cost*0.6;
-   if(DIFF==="normal")s+=Math.random()*2.2;
+   if(DIFF==="normal")s+=Math.random()*1.2;
    if(s>bestScore){bestScore=s;best=i}
  });
  /* pass if everything left is a heal it doesn't need */
@@ -569,7 +569,7 @@ document.addEventListener("keydown",e=>{
  else if(e.key==="Enter"&&!$("title").classList.contains("hidden")){startGame()}
 });
 /* idle state behind the title screen */
-S={round:1,me:mkSide(26),foe:mkSide(26),busy:false,over:false,playedThisTurn:0,stats:{dealt:0,taken:0,cards:0}};
+S={round:1,me:mkSide(24),foe:mkSide(30),busy:false,over:false,playedThisTurn:0,stats:{dealt:0,taken:0,cards:0}};
 S.me.deck=buildDeck();S.foe.deck=buildDeck();S.me.energy=3;
 drawCards(S.me,5);drawCards(S.foe,5);
 log(t().yourTurn);render();
